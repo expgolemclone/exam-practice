@@ -16,7 +16,7 @@
     "test:local": "npm run test:dependencies && npm run test:contracts && npm run test:repository-naming && npm run test:static-cache-policy && npm run test:config && npm run test:launcher && npm run test:open-study && npm run test:appium-cli && npm run test:release-script && npm run test:live-sync-script && npm run test:reader && npm run test:sync",
     "test:dependencies": "node --test tests/dependency-contract.test.mjs",
     "test:contracts": "node --test tests/api-contract.test.mjs tests/sites.test.mjs",
-    "test:chrome-policy": "mise exec -- pwsh -NoProfile -File C:/dev/settings/browser-policies/tests/run-all.ps1",
+    "test:chrome-policy": "mise exec -- node tests/browser-policy.mjs",
     "test:repository-naming": "node --test tests/repository_naming_test.mjs",
     "test:static-cache-policy": "node --test tests/static-cache-policy.test.mjs",
     "test:config": "node --test tests/config.test.mjs",

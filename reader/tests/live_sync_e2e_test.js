@@ -426,7 +426,7 @@ async function waitForSynchronizedQuestionState(page, api, token, frameURL) {
 }
 
 async function writeFailureDiagnostics(page) {
-  const directory = path.resolve('C:/dev/tmp', `kakomonn-live-sync-${Date.now()}`);
+  const directory = path.resolve(process.env.DEV_ROOT, 'tmp', `kakomonn-live-sync-${Date.now()}`);
   fs.mkdirSync(directory, { recursive: true });
   const screenshotPath = path.join(directory, 'failure.png');
   const diagnostics = await readReaderState(page).catch((error) => ({
