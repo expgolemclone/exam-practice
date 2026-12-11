@@ -1,7 +1,9 @@
-- Changes to production artifacts require release or deployment and production verification, not just a push. Follow the [test requirements](docs/guide.md#tests) and [release and deployment procedure](docs/guide.md#release-and-deployment); do not duplicate them here.
-- Keep learning metric and KPI definitions in [`learning-store.js`](sync/src/learning-store.js) and shared validation in [`contracts/api.mjs`](contracts/api.mjs). Consumers must not duplicate these definitions. Breaking API changes require a new API version and coordinated client/server updates.
-- Serve static files through Cloudflare Workers Static Assets without invoking the Worker. Route only dynamic API requests through the Worker.
-- Disable production observability, persistent logs, and tracing. Use real-time tail only for incident investigation.
-- Normally use one Worker request and one Durable Object RPC per user action. Avoid polling and unnecessary Cron jobs.
-- Use indexed point or range queries and daily aggregate rows for Durable Object SQL. Do not scan the entire catalog or attempts on each request.
-- Add only indexes required by actual queries; indexes also consume writes and storage.
+# Rules
+
+- ブラウザ起動とテストでは `AGENTS.md` の default プロファイルではなく専用の Chrome プロファイルを使う.
+- 本番成果物に影響する変更は push だけで完了とせず, リリースまたはデプロイと本番検証まで行う. テスト要件とリリース手順の正本は `docs/guide.md` とし, ここへ複製しない.
+- 学習指標と KPI の定義は `sync/src/learning-store.js`, 共有バリデーションは `contracts/api.mjs` を正本とし, consumer へ複製しない. 破壊的 API 変更時は新 API version を設け, client と server を協調更新する.
+- 静的ファイルは Cloudflare Workers Static Assets で Worker を起動せず配信し, 動的 API のみ Worker へ通す.
+- 本番の observability, 永続ログ, tracing は無効とし, 障害調査時のみ real-time tail を使う.
+- 通常操作は 1 アクションにつき Worker リクエスト 1 回, Durable Object RPC 1 回を基本とし, ポーリングや不要な Cron を避ける.
+- Durable Object SQL はインデックス付きの point または range クエリと日次集計行を使い, リクエストごとの全件スキャンを避ける. インデックスは書き込みと容量を消費するため, 実クエリに必要なものだけ追加する.
