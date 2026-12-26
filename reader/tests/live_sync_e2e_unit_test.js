@@ -282,7 +282,7 @@ test("defaults to the dedicated Chrome E2E profile", () => {
 
 test("reads the Chrome E2E profile from the ignored TOML configuration", () => {
   const localAppData = "C:\\Users\\tester\\AppData\\Local";
-  const configurationFilePath = "C:\\workspace\\kakomonn\\exam-practice.toml";
+  const configurationFilePath = "C:\\workspace\\exam-practice\\exam-practice.toml";
   const envProfile = "C:\\profiles\\from-env-file";
   const processProfile = "C:\\profiles\\from-process";
   const readOptions = {

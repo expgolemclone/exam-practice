@@ -2,7 +2,7 @@ const assert = require("node:assert/strict");
 
 const MARKDOWN_QUESTION_URL = "https://chushoks.kakomonn.com/questions/54914";
 const MARKDOWN_QUESTION_HEADING =
-  "中小企業診断士試験 令和2年度（2020年） 問19（経済学・経済政策 問19）";
+  "中小企業診断士試験 令和2年度（2020年） 問19（経済学・経済政策 問17）";
 const MARKDOWN_QUESTION_TEXT =
   "農業保護を目的とした農家への補助金政策の効果を考える。下図において、Dは農産物の需要曲線、Sは補助金交付前の農産物の供給曲線、S’は補助金交付後の農産物の供給曲線である。政府は、農産物1単位当たりEFまたはHGの補助金を交付する。この図に関する記述として、最も適切なものの組み合わせを下記の解答群から選べ。 a 政府が交付した補助金は四角形ACFEである。 b 補助金の交付によって、消費者の余剰は四角形ABGEだけ増加する。 c 補助金の交付によって、総余剰は三角形EFGだけ増加する。 d 補助金の交付によって、農家の余剰は四角形BCFGだけ増加する。";
 const MARKDOWN_ANSWER_TEXT = "b と d";

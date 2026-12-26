@@ -519,11 +519,18 @@ function directChild(element, selector) {
   return Array.from(element.children).find(child => child.matches(selector)) ?? null;
 }
 
+function nativeQuestionId(url, siteId) {
+  const sessionQuery = "?s=1";
+  return url.endsWith(sessionQuery)
+    ? scheduledQuestionId(url.slice(0, -sessionQuery.length), siteId)
+    : questionIdFromURL(url, siteId);
+}
+
 function nextQuestionURL(link, siteId, currentURL) {
   const label = normalizeInlineText(link.innerText || link.textContent || "").replace(/\s+/g, "");
   if (!(label === "次の問題へ" || /^次の問題[（(]問\d+[）)]へ$/.test(label)) ||
       link.getAttribute("aria-disabled") === "true" ||
-      questionIdFromURL(link.href, siteId) === null || link.href === currentURL) return null;
+      nativeQuestionId(link.href, siteId) === null || link.href === currentURL) return null;
   return link.href;
 }
 
@@ -531,7 +538,7 @@ export const kakomonn = Object.freeze({
   extractQuestionTextFromDocument, answerResultFromDocument, currentQuestionControls,
   copySource, isSelectedAnswerChoice,
   currentQuestionId(documentNode, url, siteId) {
-    const id = questionIdFromURL(url, siteId);
+    const id = nativeQuestionId(url, siteId);
     if (id !== null) return id;
     if (url !== sourceForSite(siteId).origin + "/questions") return null;
     const randomId = documentNode?.querySelector('input[type="hidden"][name="StudyRandumId"]')?.value;

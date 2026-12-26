@@ -3,6 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
+import { DEFAULT_SITE, STUDYZ_BOKI3_SITE, sourceForSite } from "../contracts/sites.mjs";
 
 const repositoryRoot = resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
 
@@ -44,7 +45,6 @@ const RETIRED_PATTERNS = [
   /countBadge/,
   /\brenderCount\b/,
   /StabilityState/,
-  /kakomonn-count-sync/,
   /completedMilestone/,
   /masteryDelta/,
   /MASTERY/,
@@ -184,16 +184,15 @@ test("shared Reader modules contain no website DOM selectors or native route par
   assert.deepEqual(violations, []);
 });
 
-test("product-wide namespaces and filenames do not reuse the website name", async () => {
-  const violations = [];
+test("product namespaces do not depend on a question provider", async () => {
+  const providers = [DEFAULT_SITE, STUDYZ_BOKI3_SITE].map(site =>
+    new URL(sourceForSite(site).origin).hostname.split(".").at(-2));
+  const patterns = providers.map(provider => new RegExp(
+    `${provider}-(?:reader|sync|dashboard|count-sync)|${provider.toUpperCase()}_|local\\.${provider}\\.reader|data-${provider}-`));
   for await (const path of listFiles(repositoryRoot)) {
     const name = relative(repositoryRoot, path).replaceAll("\\", "/");
-    if (name === "reader/src/storage-migration.js" || name === "contracts/sites.mjs" || name.startsWith("reader/tests/") ||
-        name.startsWith("tests/") || name.startsWith("sync/tests/") || name === "PLAN.md") continue;
+    if (name === "contracts/sites.mjs" || name.split("/").includes("tests")) continue;
     const source = await readFile(path, "utf8");
-    if (/kakomonn-(?:reader|sync|dashboard)|KAKOMONN_|local\.kakomonn\.reader|data-kakomonn-/.test(source)) {
-      violations.push(name);
-    }
+    for (const pattern of patterns) assert.doesNotMatch(`${name}\n${source}`, pattern, name);
   }
-  assert.deepEqual(violations, []);
 });

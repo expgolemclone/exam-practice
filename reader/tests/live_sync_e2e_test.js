@@ -2,6 +2,7 @@ const assert = require("node:assert/strict");
 const { execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const path = require("node:path");
+const { CELEBRATION_ORIGIN } = require("@expgolemclone/congratulations/celebration");
 const { request } = require('playwright');
 const { REPOSITORY_CONFIGURATION_PATH: repositoryConfigurationPath, readExamPracticeConfiguration } = require("../../scripts/config.cjs");
 const { blockAdRequests } = require('./support/third_party_ads');
@@ -376,7 +377,7 @@ async function submitCorrectAnswer(page) {
 async function waitForAutomaticTransition(page) {
   return waitUntil("the scheduled next question or primary KPI celebration", async () => {
     const outerURL = await evaluate(page, "() => location.href");
-    if (outerURL.startsWith("https://kakomonn-congratulations.expgolemclone.workers.dev/")) {
+    if (outerURL.startsWith(`${CELEBRATION_ORIGIN}/`)) {
       const ready = await evaluate(
         page,
         `() => document.documentElement.dataset.state === "ready"`,
@@ -426,7 +427,7 @@ async function waitForSynchronizedQuestionState(page, api, token, frameURL) {
 }
 
 async function writeFailureDiagnostics(page) {
-  const directory = path.resolve(process.env.DEV_ROOT, 'tmp', `kakomonn-live-sync-${Date.now()}`);
+  const directory = path.resolve(process.env.DEV_ROOT, 'tmp', `exam-practice-live-sync-${Date.now()}`);
   fs.mkdirSync(directory, { recursive: true });
   const screenshotPath = path.join(directory, 'failure.png');
   const diagnostics = await readReaderState(page).catch((error) => ({
@@ -521,7 +522,7 @@ async function runLiveSync(api) {
     await chrome.context.grantPermissions(["clipboard-read", "clipboard-write"], {
       origin: new URL(CURRENT_QUESTION_URL).origin,
     });
-    const clipboardNonce = `kakomonn-live-copy-before-${Date.now()}`;
+    const clipboardNonce = `exam-practice-live-copy-before-${Date.now()}`;
     await page.evaluate((value) => navigator.clipboard.writeText(value), clipboardNonce);
     await submitCorrectAnswer(page);
     const navigationResult = await waitForAutomaticTransition(page);

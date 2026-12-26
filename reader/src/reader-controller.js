@@ -3,7 +3,6 @@ import { DEFAULT_SITE, launchQuestionURL, openSite, sourceForURL, siteStartURL }
 import { createCatalogLoader } from "./catalog.js";
 import { isVisibleElement, normalizeInlineText, splitText } from "./content.js";
 import { siteModule } from "./sites/index.js";
-import { migrateReaderStorage } from "./storage-migration.js";
 import {
   CORRECT_FEEDBACK_LEAVE_DURATION_MS,
   CORRECT_FEEDBACK_MINIMUM_DURATION_MS,
@@ -161,14 +160,12 @@ export async function startReader() {
     typeof GM === "object" &&
     GM !== null &&
     typeof GM.getValue === "function" &&
-    typeof GM.listValues === "function" &&
     typeof GM.xmlHttpRequest === "function";
   if (isDashboardBridge) {
     if (!hasDashboardBridgeRuntime) {
       document.documentElement.setAttribute(DASHBOARD_BRIDGE_STATE_ATTRIBUTE, "error");
       return;
     }
-    await migrateReaderStorage(GM);
     installDashboardBridge({
       gm: GM,
       requestSyncResponse,
@@ -193,7 +190,6 @@ export async function startReader() {
     }
     return;
   }
-  await migrateReaderStorage(GM);
   if (isReaderBridge) {
     if (NEXT_QUESTION_SITE_ID === null) { failReaderBridge("invalid_source"); return; }
     let phase = "storage";

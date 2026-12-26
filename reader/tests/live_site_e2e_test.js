@@ -42,7 +42,7 @@ const crossDomainQuestionUrls = [
 const imageChoiceQuestionUrl = "https://chushoks.kakomonn.com/questions/73379";
 const reportedCopyQuestionUrl = "https://chushoks.kakomonn.com/questions/73497";
 const createQuestionUrl = "https://chushoks.kakomonn.com/createques";
-const randomQuestionUrl = "https://chushoks.kakomonn.com/questions";
+const randomQuestionUrl = /^https:\/\/chushoks\.kakomonn\.com\/questions\/\d+\?s=1$/;
 const randomQuestionCategoryValue = "91012-910001";
 const readerReadyTimeout = 30_000;
 const darkModeImageFilter = "invert(1) hue-rotate(180deg)";
@@ -711,7 +711,8 @@ async function runRandomNavigationCase(browser, script) {
         );
       assert.equal(nextQuestionUrls.length, 1);
       [nextQuestionUrl] = nextQuestionUrls;
-      assert.match(new URL(nextQuestionUrl).pathname, /^\/questions\/next\/\d+$/);
+      assert.match(nextQuestionUrl, randomQuestionUrl);
+      assert.notEqual(nextQuestionUrl, initialFrameUrl);
     }
     const navigationMode = isCorrect ? "automatic" : "enter";
     await advanceToNextQuestion(
@@ -853,7 +854,7 @@ async function runMarkdownCopyCase(browser, script) {
       markdownQuestionImageURLs.map(() => darkModeImageFilter),
     );
 
-    const clipboardNonce = `kakomonn-copy-before-${Date.now()}`;
+    const clipboardNonce = `exam-practice-copy-before-${Date.now()}`;
     await page.evaluate((value) => navigator.clipboard.writeText(value), clipboardNonce);
     assert.equal(await page.evaluate(() => navigator.clipboard.readText()), clipboardNonce);
     await submitAnswer(page, frame, MARKDOWN_INCORRECT_ANSWER_TEXT);
@@ -965,7 +966,7 @@ async function runReportedCopyCase(browser, script) {
       .locator(".problem_detail ul.list > li")
       .nth(1)
       .innerText();
-    const clipboardNonce = `kakomonn-reported-copy-before-${Date.now()}`;
+    const clipboardNonce = `exam-practice-reported-copy-before-${Date.now()}`;
     await page.evaluate((value) => navigator.clipboard.writeText(value), clipboardNonce);
     await submitAnswer(page, frame, incorrectAnswerText);
     await frame.getByText("残念...", { exact: true }).waitFor({
@@ -984,7 +985,7 @@ async function runReportedCopyCase(browser, script) {
     });
     const copiedMarkdown = await page.evaluate(() => navigator.clipboard.readText());
     assert.equal(
-      copiedMarkdown.startsWith("# 中小企業診断士試験 令和5年度（2023年） 問145（経営法務 問10）"),
+      copiedMarkdown.startsWith("# 中小企業診断士試験 令和5年度（2023年） 問145（経営法務 問8）"),
       true,
     );
     assert.equal(copiedMarkdown.includes("### 解説 01"), true);

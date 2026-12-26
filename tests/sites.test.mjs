@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { kakomonn } from "../reader/src/sites/kakomonn.js";
 import { DEFAULT_SITE, STUDYZ_BOKI3_SITE, canonicalQuestionIds, isSite, sourceForURL,
   questionURL, questionIdFromURL, scheduledQuestionId, siteStartURL, launchQuestionURL, openSite } from "../contracts/sites.mjs";
 import { celebrationURL } from "@expgolemclone/congratulations/celebration";
-import { migrateReaderStorage } from "../reader/src/storage-migration.js";
 
 test("sources distinguish the course from its hostname without changing existing identities", () => {
   assert.equal(isSite(DEFAULT_SITE), true);
@@ -36,41 +36,24 @@ test("each source owns canonical, strict scheduled URLs and a session-aware laun
   assert.throws(() => questionURL(STUDYZ_BOKI3_SITE, "x"), TypeError);
 });
 
+test("random session URLs identify native questions but never scheduled destinations", () => {
+  const current = questionURL(DEFAULT_SITE, "1") + "?s=1";
+  const next = questionURL(DEFAULT_SITE, "2") + "?s=1";
+  const link = href => ({ href, textContent: "次の問題へ", getAttribute: () => null });
+  assert.equal(kakomonn.currentQuestionId(null, current, DEFAULT_SITE), "1");
+  assert.equal(kakomonn.nextQuestionURL(link(next), DEFAULT_SITE, current), next);
+  assert.equal(scheduledQuestionId(current, DEFAULT_SITE), null);
+  for (const url of [next + "&s=1", next + "#answer", next.replace("?s=1", "?x=1"),
+    next.replace("/2?", "/next/2?"), next.replace("chushoks.", "other.")]) {
+    assert.equal(kakomonn.currentQuestionId(null, url, DEFAULT_SITE), null, url);
+    assert.equal(kakomonn.nextQuestionURL(link(url), DEFAULT_SITE, current), null, url);
+  }
+});
+
 test("launch source selection rejects unknown or repeated parameters", () => {
   assert.equal(openSite(""), DEFAULT_SITE);
   assert.equal(openSite("?site=studyz-boki3"), STUDYZ_BOKI3_SITE);
   for (const invalid of ["?site=", "?site=1studyz.com", "?site=x&site=y", "?target=https://evil.test"]) {
     assert.equal(openSite(invalid), null);
   }
-});
-
-function storage(initial, failWrite = false) {
-  const values = new Map(initial);
-  return { values, async listValues() { return [...values.keys()]; },
-    async getValue(key) { return structuredClone(values.get(key)); },
-    async setValue(key, value) { if (failWrite) throw Error("write failed"); values.set(key, structuredClone(value)); },
-    async deleteValue(key) { values.delete(key); } };
-}
-
-test("the one-time product rename moves tokens and pending records without retaining aliases", async () => {
-  const pending = { operationId: "a".repeat(32), questionId: "1", site: DEFAULT_SITE };
-  const gm = storage([["kakomonn-reader.sync-token", "secret"],
-    ["kakomonn-reader." + DEFAULT_SITE + ".v9.pending-attempt", pending], ["unrelated", 1]]);
-  await migrateReaderStorage(gm);
-  assert.equal(gm.values.get("exam-practice-reader.sync-token"), "secret");
-  assert.deepEqual(gm.values.get("exam-practice-reader." + DEFAULT_SITE + ".v9.pending-attempt"), pending);
-  assert.equal([...gm.values.keys()].some(key => key.startsWith("kakomonn-reader.")), false);
-  assert.equal(gm.values.get("unrelated"), 1);
-  const snapshot = [...gm.values];
-  await migrateReaderStorage(gm);
-  assert.deepEqual([...gm.values], snapshot);
-});
-
-test("a failed or conflicting migration never deletes the original learning records", async () => {
-  const gm = storage([["kakomonn-reader.sync-token", "secret"]], true);
-  await assert.rejects(migrateReaderStorage(gm), /write failed/);
-  assert.equal(gm.values.get("kakomonn-reader.sync-token"), "secret");
-  const conflict = storage([["kakomonn-reader.sync-token", "old"], ["exam-practice-reader.sync-token", "different"]]);
-  await assert.rejects(migrateReaderStorage(conflict), /Conflicting Reader storage/);
-  assert.equal(conflict.values.get("kakomonn-reader.sync-token"), "old");
 });
