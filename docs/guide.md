@@ -24,13 +24,18 @@ npm ls --all
 npm run build
 ```
 
-Provision Chrome from an elevated PowerShell 7 session. This changes machine-wide Chrome policies for all profiles, including permission to use DevTools and CDP. Do not overwrite conflicting policies.
+Run the tests here, then open the registered `expgolemclone/browser-config` checkout in elevated PowerShell 7. Extension provisioning affects all Chrome and Edge profiles. Review the preview before applying.
 
 ```powershell
 npm run test:chrome-policy
-mise exec -- pwsh -NoProfile -File C:/dev/settings/browser-policies/scripts/provision-tampermonkey.ps1 -Operation Install -WhatIf
-mise exec -- pwsh -NoProfile -File C:/dev/settings/browser-policies/scripts/provision-tampermonkey.ps1 -Operation Install
-mise exec -- pwsh -NoProfile -File C:/dev/settings/browser-policies/scripts/provision-tampermonkey.ps1 -Operation Verify
+```
+
+From the browser-config root:
+
+```powershell
+mise exec -- pwsh -NoProfile -File ./scripts/provision-extensions.ps1 -Operation Install -WhatIf
+mise exec -- pwsh -NoProfile -File ./scripts/provision-extensions.ps1 -Operation Install
+mise exec -- pwsh -NoProfile -File ./scripts/provision-extensions.ps1 -Operation Verify
 ```
 
 Copy [`exam-practice.example.toml`](../exam-practice.example.toml) to `exam-practice.toml` and set `EXAM_PRACTICE_SYNC_TOKEN` to the production Worker token. Keep secrets out of source control. Let the live tests manage userscript installation and browser restarts; do not edit browser storage or Secure Preferences manually.
